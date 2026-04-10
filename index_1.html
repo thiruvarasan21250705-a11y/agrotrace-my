@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroTrace MY — Malaysia Agricultural Entity Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-light: #40916c;
+    --green-accent: #52b788;
+    --gold: #d4a017;
+    --gold-light: #f0c040;
+    --red: #c0392b;
+    --orange: #e67e22;
+    --blue: #2980b9;
+    --bg: #f4f6f0;
+    --card: #ffffff;
+    --text: #1a2e1a;
+    --text-muted: #5a7a5a;
+    --border: #d8e8d8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--green-dark);
+    color: #a8d5b5;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 8px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .topbar .live-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: #52b788;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .topbar-stats {
+    display: flex;
+    gap: 0;
+  }
+  .topbar-stat {
+    padding: 4px 20px;
+    border-left: 1px solid rgba(255,255,255,0.15);
+    text-align: center;
+  }
+  .topbar-stat:last-child {
+    background: var(--green-mid);
+    padding: 4px 20px;
+  }
+  .topbar-stat .num {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.03em;
+  }
+  .topbar-stat .lbl {
+    display: block;
+    font-size: 10px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* NAV */
+  nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .logo-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--green-dark);
+    letter-spacing: -0.01em;
+  }
+  .logo-title span { color: var(--green-accent); font-style: italic; }
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--green-mid); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--green-dark) 0%, #1e4d35 60%, #2d6a4f 100%);
+    color: white;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    background: rgba(82,183,136,0.08);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(212,160,23,0.06);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    color: #a8d5b5;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+    display: block;
+  }
+  .hero-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 12px;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+  .hero-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 7px 16px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+  }
+  .hero-source strong { color: #fff; }
+
+  /* ORANGE STRIPE */
+  .stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+  }
+
+  /* STATS GRID */
+  .stats-section {
+    padding: 32px 40px 0;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px 18px;
+    border-left: 4px solid var(--green-accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  }
+  .stat-card.gold { border-left-color: var(--gold); }
+  .stat-card.blue { border-left-color: var(--blue); }
+  .stat-card.red { border-left-color: var(--red); }
+  .stat-card.orange { border-left-color: var(--orange); }
+  .stat-card.dark { border-left-color: var(--green-dark); }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green-dark);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* STATUS BAR */
+  .status-section {
+    padding: 24px 40px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--green-dark);
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .status-bar-wrap {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .status-bar {
+    height: 36px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 14px;
+  }
+  .status-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    transition: all 0.4s;
+    cursor: pointer;
+    position: relative;
+  }
+  .status-seg:hover { filter: brightness(1.1); }
+  .status-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* CHARTS + TABLE AREA */
+  .main-content {
+    padding: 0 40px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .chart-card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--green-dark);
+    margin-bottom: 16px;
+  }
+
+  /* SEARCH + TABLE */
+  .search-section {
+    padding: 0 40px;
+    margin-bottom: 20px;
+  }
+  .search-bar {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-bar input, .search-bar select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar input { flex: 1; min-width: 200px; }
+  .search-bar input:focus, .search-bar select:focus { border-color: var(--green-accent); }
+  .search-bar select { min-width: 170px; }
+  .search-btn {
+    padding: 8px 20px;
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .search-btn:hover { background: var(--green-dark); }
+
+  /* TABLE */
+  .table-section {
+    padding: 0 40px 40px;
+  }
+  .table-wrap {
+    background: var(--card);
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--green-dark);
+  }
+  .table-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: #f0f4f0;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid #f0f4f0;
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: #f8faf8; }
+  tbody td {
+    padding: 10px 14px;
+    color: var(--text);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-active { background: #d4f1e0; color: #1a6b3a; }
+  .badge-incomplete { background: #fde8d8; color: #8b3a0f; }
+  .badge-cat {
+    background: #e8f0e8;
+    color: var(--green-mid);
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .pagination {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .page-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    background: white;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .page-btn:hover, .page-btn.active {
+    background: var(--green-mid);
+    color: white;
+    border-color: var(--green-mid);
+  }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* FOOTER */
+  footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+  }
+  footer strong { color: rgba(255,255,255,0.9); }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .main-content { grid-template-columns: 1fr; }
+    .topbar { flex-direction: column; gap: 8px; }
+    .nav-links { display: none; }
+    nav, .stats-section, .status-section, .search-section, .table-section, .main-content { padding-left: 16px; padding-right: 16px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div><span class="live-dot"></span> Registry Live &nbsp;·&nbsp; Data by <strong style="color:#fff">Agros Empire Sdn Bhd</strong></div>
+  <div class="topbar-stats">
+    <div class="topbar-stat">
+      <span class="num" id="tb-total">2,939</span>
+      <span class="lbl">Total Entities</span>
+    </div>
+    <div class="topbar-stat">
+      <span class="num" id="tb-states">11</span>
+      <span class="lbl">States</span>
+    </div>
+    <div class="topbar-stat">
+      <span class="num" id="tb-active">2,731</span>
+      <span class="lbl">Active</span>
+    </div>
+    <div class="topbar-stat">
+      <span class="num" id="tb-area">—</span>
+      <span class="lbl">Total Area (ha)</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-title">Agro<span>Trace</span> MY</div>
+    <div class="logo-sub">By Agros Empire Sdn Bhd · Agricultural Registry</div>
+  </div>
+  <ul class="nav-links">
+    <li><a class="active" onclick="showSection('dashboard')">Dashboard</a></li>
+    <li><a onclick="showSection('search')">Search Entities</a></li>
+    <li><a onclick="scrollToCharts()">Analytics</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="section-dashboard">
+  <div class="hero-badge">🌿 Agros Empire Sdn Bhd · Agricultural Entity Registry</div>
+  <h1>Malaysia's Agricultural<em>Entity Registry</em></h1>
+  <p class="hero-desc">AgroTrace MY is a comprehensive registry of agricultural entities across 11 Malaysian states — developed by Agros Empire Sdn Bhd, spanning government agencies, commercial farms, cooperatives, and trade entities in the palm oil supply chain.</p>
+  <div class="hero-source">
+    <strong>Data by Agros Empire Sdn Bhd</strong> &nbsp;·&nbsp; <strong>7 Categories</strong> &nbsp;·&nbsp; <strong>11 States</strong> &nbsp;·&nbsp; <strong id="hero-total">2,939 Entities</strong>
+  </div>
+</div>
+<div class="stripe"></div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Entities</div>
+      <div class="stat-value" id="s-total">2,939</div>
+      <div class="stat-sub">all categories & states</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Government Agencies</div>
+      <div class="stat-value" id="s-gov">—</div>
+      <div class="stat-sub">FELDA & public bodies</div>
+    </div>
+    <div class="stat-card dark">
+      <div class="stat-label">Commercial Farms</div>
+      <div class="stat-value" id="s-farms">—</div>
+      <div class="stat-sub">large + medium + small</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Cooperatives</div>
+      <div class="stat-value" id="s-coop">—</div>
+      <div class="stat-sub">agricultural cooperatives</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active</div>
+      <div class="stat-value" id="s-active">—</div>
+      <div class="stat-sub">fully compliant</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Incomplete</div>
+      <div class="stat-value" id="s-incomplete">—</div>
+      <div class="stat-sub">pending data</div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-section">
+  <div class="section-header">
+    <div class="section-title">Category Distribution Overview</div>
+    <div class="section-sub">Proportion of all 2,939 entities</div>
+  </div>
+  <div class="status-bar-wrap">
+    <div class="status-bar" id="cat-bar"></div>
+    <div class="status-legend" id="cat-legend"></div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="main-content" id="charts-section">
+  <div class="chart-card">
+    <div class="chart-title">Entities by State</div>
+    <canvas id="stateChart" height="240"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Category Breakdown</div>
+    <canvas id="catChart" height="240"></canvas>
+  </div>
+  <div class="chart-card full">
+    <div class="chart-title">Active vs Incomplete by State</div>
+    <canvas id="statusChart" height="120"></canvas>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-section" id="section-search">
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search by entity name or address…">
+    <select id="filter-state">
+      <option value="">All States</option>
+      <option>Johor</option><option>Kedah</option><option>Kelantan</option>
+      <option>Melaka</option><option>Negeri Sembilan</option><option>Pahang</option>
+      <option>Penang</option><option>Perak</option><option>Perlis</option>
+      <option>Selangor</option><option>Terengganu</option>
+    </select>
+    <select id="filter-category">
+      <option value="">All Categories</option>
+      <option>Government Agencies</option>
+      <option>Large Commercial Farms</option>
+      <option>Medium Independent Farms</option>
+      <option>Small Independent Farms</option>
+      <option>Agricultural Cooperatives</option>
+      <option>Retailer</option>
+      <option>Wholesaler</option>
+    </select>
+    <select id="filter-status">
+      <option value="">All Status</option>
+      <option>Active</option>
+      <option>Incomplete</option>
+    </select>
+    <button class="search-btn" onclick="applyFilters()">Search</button>
+    <button class="search-btn" style="background:#888" onclick="resetFilters()">Reset</button>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-section">
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">Entity Directory</div>
+      <div class="table-count" id="result-count">2,939 results</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Entity Name</th>
+            <th>State</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Area (ha)</th>
+            <th>Contact</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<footer>
+  <strong>AgroTrace MY</strong> &nbsp;·&nbsp; Developed for <strong>Agros Empire Sdn Bhd</strong> &nbsp;·&nbsp; Malaysia Agricultural Entity Registry &nbsp;·&nbsp; 11 States &nbsp;·&nbsp; 2,939 Entities
+</footer>
+
+<script src="data_min.js"></script>
+<script>
+// ── STATE ──────────────────────────────────────────────
+let filtered = [...DATA];
+let page = 1;
+const PAGE_SIZE = 25;
+
+const COLORS = {
+  'Government Agencies':    '#1a6b3a',
+  'Large Commercial Farms': '#2980b9',
+  'Medium Independent Farms':'#8e44ad',
+  'Small Independent Farms': '#16a085',
+  'Agricultural Cooperatives':'#d4a017',
+  'Retailer':               '#c0392b',
+  'Wholesaler':             '#e67e22',
+};
+
+const STATE_COLORS = ['#2d6a4f','#40916c','#52b788','#74c69d','#95d5b2',
+  '#b7e4c7','#1a6b3a','#1e4d35','#2d8653','#3aab6b','#4ecf89'];
+
+// ── INIT ───────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  computeStats();
+  buildCatBar();
+  renderTable();
+  buildCharts();
+
+  document.getElementById('search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') applyFilters();
+  });
+});
+
+// ── STATS ──────────────────────────────────────────────
+function computeStats() {
+  const total = DATA.length;
+  const gov = DATA.filter(d => d.category === 'Government Agencies').length;
+  const farms = DATA.filter(d => ['Large Commercial Farms','Medium Independent Farms','Small Independent Farms'].includes(d.category)).length;
+  const coop = DATA.filter(d => d.category === 'Agricultural Cooperatives').length;
+  const active = DATA.filter(d => d.status === 'Active').length;
+  const incomplete = DATA.filter(d => d.status === 'Incomplete').length;
+
+  // Area sum
+  let totalArea = 0;
+  DATA.forEach(d => {
+    if (d.area) {
+      const n = parseFloat(d.area.replace(/[^0-9.]/g,''));
+      if (!isNaN(n)) totalArea += n;
+    }
+  });
+
+  document.getElementById('s-total').textContent = total.toLocaleString();
+  document.getElementById('s-gov').textContent = gov.toLocaleString();
+  document.getElementById('s-farms').textContent = farms.toLocaleString();
+  document.getElementById('s-coop').textContent = coop.toLocaleString();
+  document.getElementById('s-active').textContent = active.toLocaleString();
+  document.getElementById('s-incomplete').textContent = incomplete.toLocaleString();
+  document.getElementById('tb-active').textContent = active.toLocaleString();
+  document.getElementById('tb-area').textContent = (totalArea/1000).toFixed(0) + 'K';
+}
+
+// ── CATEGORY BAR ───────────────────────────────────────
+function buildCatBar() {
+  const bar = document.getElementById('cat-bar');
+  const legend = document.getElementById('cat-legend');
+  const counts = {};
+  DATA.forEach(d => counts[d.category] = (counts[d.category]||0)+1);
+  const total = DATA.length;
+  bar.innerHTML = '';
+  legend.innerHTML = '';
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([cat, count]) => {
+    const pct = (count/total*100).toFixed(1);
+    const seg = document.createElement('div');
+    seg.className = 'status-seg';
+    seg.style.width = pct + '%';
+    seg.style.background = COLORS[cat] || '#888';
+    if (parseFloat(pct) > 5) seg.textContent = pct + '%';
+    seg.title = `${cat}: ${count} (${pct}%)`;
+    bar.appendChild(seg);
+
+    const li = document.createElement('div');
+    li.className = 'legend-item';
+    li.innerHTML = `<span class="legend-dot" style="background:${COLORS[cat]||'#888'}"></span>${cat}: <strong>${count}</strong>`;
+    legend.appendChild(li);
+  });
+}
+
+// ── CHARTS ─────────────────────────────────────────────
+function buildCharts() {
+  // State bar chart
+  const stateCounts = {};
+  DATA.forEach(d => stateCounts[d.state] = (stateCounts[d.state]||0)+1);
+  const stateLabels = Object.keys(stateCounts).sort((a,b)=>stateCounts[b]-stateCounts[a]);
+  new Chart(document.getElementById('stateChart'), {
+    type: 'bar',
+    data: {
+      labels: stateLabels,
+      datasets: [{
+        data: stateLabels.map(s=>stateCounts[s]),
+        backgroundColor: STATE_COLORS,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f0f4f0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Category doughnut
+  const catCounts = {};
+  DATA.forEach(d => catCounts[d.category] = (catCounts[d.category]||0)+1);
+  const catLabels = Object.keys(catCounts);
+  new Chart(document.getElementById('catChart'), {
+    type: 'doughnut',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        data: catLabels.map(c=>catCounts[c]),
+        backgroundColor: catLabels.map(c=>COLORS[c]||'#888'),
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 11 }, padding: 12 } }
+      }
+    }
+  });
+
+  // Stacked bar: active vs incomplete by state
+  const states = [...new Set(DATA.map(d=>d.state))].sort();
+  const activeData = states.map(s => DATA.filter(d=>d.state===s&&d.status==='Active').length);
+  const incData = states.map(s => DATA.filter(d=>d.state===s&&d.status==='Incomplete').length);
+  new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: {
+      labels: states,
+      datasets: [
+        { label: 'Active', data: activeData, backgroundColor: '#40916c', borderRadius: 4 },
+        { label: 'Incomplete', data: incData, backgroundColor: '#e67e22', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, beginAtZero: true, grid: { color: '#f0f4f0' } }
+      }
+    }
+  });
+}
+
+// ── TABLE ──────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  const start = (page-1)*PAGE_SIZE;
+  const slice = filtered.slice(start, start+PAGE_SIZE);
+
+  tbody.innerHTML = slice.map((r, i) => `
+    <tr>
+      <td style="color:var(--text-muted)">${start+i+1}</td>
+      <td title="${r.company||''}" style="font-weight:500; max-width:220px">${r.company||'—'}</td>
+      <td>${r.state||'—'}</td>
+      <td><span class="badge badge-cat">${r.category||'—'}</span></td>
+      <td><span class="badge ${r.status==='Active'?'badge-active':'badge-incomplete'}">${r.status||'—'}</span></td>
+      <td>${r.area||'—'}</td>
+      <td title="${r.contact||''}" style="color:var(--text-muted)">${(r.contact||'—').split('\n')[0]}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('result-count').textContent = filtered.length.toLocaleString() + ' results';
+  renderPagination();
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const p = document.getElementById('pagination');
+  let html = `<button class="page-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}>‹ Prev</button>`;
+  
+  let start = Math.max(1, page-2), end = Math.min(totalPages, page+2);
+  if (start > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>${start>2?'<span style="padding:0 4px;color:var(--text-muted)">…</span>':''}`;
+  for (let i=start;i<=end;i++) {
+    html += `<button class="page-btn ${i===page?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if (end < totalPages) html += `${end<totalPages-1?'<span style="padding:0 4px;color:var(--text-muted)">…</span>':''}<button class="page-btn" onclick="goPage(${totalPages})">${totalPages}</button>`;
+  html += `<button class="page-btn" onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}>Next ›</button>`;
+  p.innerHTML = html;
+}
+
+function goPage(n) {
+  const total = Math.ceil(filtered.length / PAGE_SIZE);
+  if (n < 1 || n > total) return;
+  page = n;
+  renderTable();
+  document.querySelector('.table-section').scrollIntoView({behavior:'smooth'});
+}
+
+// ── FILTERS ────────────────────────────────────────────
+function applyFilters() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const state = document.getElementById('filter-state').value;
+  const cat = document.getElementById('filter-category').value;
+  const status = document.getElementById('filter-status').value;
+
+  filtered = DATA.filter(r => {
+    if (q && !((r.company||'').toLowerCase().includes(q) || (r.address||'').toLowerCase().includes(q))) return false;
+    if (state && r.state !== state) return false;
+    if (cat && r.category !== cat) return false;
+    if (status && r.status !== status) return false;
+    return true;
+  });
+  page = 1;
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-state').value = '';
+  document.getElementById('filter-category').value = '';
+  document.getElementById('filter-status').value = '';
+  filtered = [...DATA];
+  page = 1;
+  renderTable();
+}
+
+function showSection(s) {
+  document.getElementById('section-'+s).scrollIntoView({behavior:'smooth'});
+}
+
+function scrollToCharts() {
+  document.getElementById('charts-section').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
